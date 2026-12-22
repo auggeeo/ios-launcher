@@ -5,6 +5,11 @@ on:
     types: [ published, unpublished, edited ]
   workflow_dispatch:
     # mainly for testing
+  workflow_run:
+    workflows:
+      - Build
+    types:
+      - completed
 
 jobs:
   the-activation-of-the-action-of-all-time:
@@ -13,7 +18,7 @@ jobs:
     steps:
     - uses: actions/github-script@v7
       with:
-        github-token: ${{ secrets.GITHUB_TOKEN }}
+        github-token: ${{ secrets.GH_PAT }}
         script: |
           await github.rest.actions.createWorkflowDispatch({
             owner: 'geode-sdk',
