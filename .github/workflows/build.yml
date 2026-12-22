@@ -58,6 +58,24 @@ jobs:
         run: |
           sed -i "s|__COMMIT_HASH__|$(git rev-parse --short "$GITHUB_SHA")|" src/main.m
 
+      - name: Replace Build Number
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import plistlib
+      
+          path = "Resources/Info.plist"
+          with open(path, "rb") as f:
+              plist = plistlib.load(f)
+      
+          plist["CFBundleVersion"] = os.environ["BUILD_NUMBER"]
+      
+          with open(path, "wb") as f:
+              plistlib.dump(plist, f, fmt=plistlib.FMT_XML)
+          PY
+
       - name: Build
         run: |
           git submodule update --init --recursive
